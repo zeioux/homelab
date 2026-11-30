@@ -18,9 +18,9 @@ Le réseau est découpé en 7 VLAN selon l'usage : Local, DMZ, Médias, Infra, M
 
 Le pare-feu [UniFi](https://ui.com/) bloque par défaut tout le trafic entre les zones. Chaque flux autorisé est ouvert par IP et par port.
 
-Le seul service exposé sur Internet est [Nginx Proxy Manager](https://github.com/NginxProxyManager/nginx-proxy-manager), placé en DMZ derrière [Cloudflare](https://www.cloudflare.com/). Depuis la DMZ, il ne peut joindre qu'un seul service interne.
+Tous les services accessibles depuis Internet passent par [Nginx Proxy Manager](https://github.com/NginxProxyManager/nginx-proxy-manager), placé en DMZ derrière [Cloudflare](https://www.cloudflare.com/). C'est le seul point d'entrée : depuis la DMZ, NPM ne peut joindre que les ports des services qu'il publie, rien d'autre.
 
-Le DNS local est géré par [AdGuard Home](https://github.com/AdguardTeam/AdGuardHome), sur le domaine `zeioux.int`. L'accès à distance passe par le VPN UniFi.
+Le DNS local est géré par [AdGuard Home](https://github.com/AdguardTeam/AdGuardHome). L'accès à distance passe par le VPN UniFi.
 
 ## Certificats
 
@@ -36,13 +36,13 @@ Pour les services internes, j'ai mis en place une PKI interne avec [UCM](https:/
 
 ## Sauvegardes
 
-Proxmox sauvegarde les VM et les conteneurs sur le NAS à 3 h, puis vers [Scaleway](https://www.scaleway.com/) S3, chiffrés, à 4 h. Les restaurations ont été testées.
+Proxmox sauvegarde chaque jour les VM et les conteneurs sur le NAS, puis vers [Scaleway](https://www.scaleway.com/) S3, chiffrés. Les restaurations ont été testées.
 
 ## Automatisation
 
 Un playbook [Ansible](https://github.com/ansible/ansible) prépare chaque nouveau conteneur : compte de service, durcissement SSH, mises à jour et Node Exporter.
 
-[Semaphore](https://github.com/semaphoreui/semaphore) exécute les mises à jour de l'ensemble des machines chaque dimanche dans la nuit. Les playbooks sont versionnés sur un [Gitea](https://github.com/go-gitea/gitea) interne.
+[Semaphore](https://github.com/semaphoreui/semaphore) exécute les mises à jour de l'ensemble des machines chaque semaine. Les playbooks sont versionnés sur un [Gitea](https://github.com/go-gitea/gitea) interne.
 
 ## Difficultés rencontrées
 
